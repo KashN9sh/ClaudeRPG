@@ -1,0 +1,42 @@
+services:
+
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: claude_rpg
+      POSTGRES_USER: ${POSTGRES_USER:-rpg}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-rpg} -d claude_rpg"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  mcp-main:
+    build: .
+    restart: unless-stopped
+    environment:
+      SERVER: main
+      DATABASE_URL: postgresql://${POSTGRES_USER:-rpg}:${POSTGRES_PASSWORD}@db:5432/claude_rpg
+    depends_on:
+      db:
+        condition: service_healthy
+    stdin_open: true  # MCP stdio transport
+
+  mcp-tavern:
+    build: .
+    restart: unless-stopped
+    environment:
+      SERVER: tavern
+      DATABASE_URL: postgresql://${POSTGRES_USER:-rpg}:${POSTGRES_PASSWORD}@db:5432/claude_rpg
+    depends_on:
+      db:
+        condition: service_healthy
+    stdin_open: true  # MCP stdio transport
+
+volumes:
+  pg_data:
