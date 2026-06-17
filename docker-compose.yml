@@ -1,5 +1,20 @@
 services:
 
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - mcp-main
+      - mcp-tavern
+
   db:
     image: postgres:16-alpine
     restart: unless-stopped
@@ -23,8 +38,6 @@ services:
       SERVER: main
       PORT: 8000
       DATABASE_URL: postgresql://${POSTGRES_USER:-rpg}:${POSTGRES_PASSWORD}@db:5432/claude_rpg
-    ports:
-      - "8000:8000"
     depends_on:
       db:
         condition: service_healthy
@@ -36,11 +49,11 @@ services:
       SERVER: tavern
       PORT: 8001
       DATABASE_URL: postgresql://${POSTGRES_USER:-rpg}:${POSTGRES_PASSWORD}@db:5432/claude_rpg
-    ports:
-      - "8001:8001"
     depends_on:
       db:
         condition: service_healthy
 
 volumes:
   pg_data:
+  caddy_data:
+  caddy_config:

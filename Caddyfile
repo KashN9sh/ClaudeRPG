@@ -1,0 +1,12 @@
+clauderpg.urich.su {
+    # /tavern/* → mcp-tavern:8001
+    handle /tavern/* {
+        uri strip_prefix /tavern
+        reverse_proxy mcp-tavern:8001
+    }
+
+    # /* → mcp-main:8000
+    handle {
+        reverse_proxy mcp-main:8000
+    }
+}
