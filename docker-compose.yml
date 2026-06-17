@@ -21,22 +21,26 @@ services:
     restart: unless-stopped
     environment:
       SERVER: main
+      PORT: 8000
       DATABASE_URL: postgresql://${POSTGRES_USER:-rpg}:${POSTGRES_PASSWORD}@db:5432/claude_rpg
+    ports:
+      - "8000:8000"
     depends_on:
       db:
         condition: service_healthy
-    stdin_open: true  # MCP stdio transport
 
   mcp-tavern:
     build: .
     restart: unless-stopped
     environment:
       SERVER: tavern
+      PORT: 8001
       DATABASE_URL: postgresql://${POSTGRES_USER:-rpg}:${POSTGRES_PASSWORD}@db:5432/claude_rpg
+    ports:
+      - "8001:8001"
     depends_on:
       db:
         condition: service_healthy
-    stdin_open: true  # MCP stdio transport
 
 volumes:
   pg_data:

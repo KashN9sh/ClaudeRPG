@@ -214,4 +214,5 @@ async def award_gold(character_name: str, amount: int, reason: str = "") -> dict
 
 
 if __name__ == "__main__":
-    mcp.run(transport="stdio")
+    port = int(os.getenv("PORT", "8001"))
+    mcp.run(transport="sse", host="0.0.0.0", port=port)
