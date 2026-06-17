@@ -1,20 +1,5 @@
 services:
 
-  caddy:
-    image: caddy:2-alpine
-    restart: unless-stopped
-    ports:
-      - "80:80"
-      - "443:443"
-      - "443:443/udp"
-    volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - caddy_data:/data
-      - caddy_config:/config
-    depends_on:
-      - mcp-main
-      - mcp-tavern
-
   db:
     image: postgres:16-alpine
     restart: unless-stopped
@@ -55,5 +40,3 @@ services:
 
 volumes:
   pg_data:
-  caddy_data:
-  caddy_config:
